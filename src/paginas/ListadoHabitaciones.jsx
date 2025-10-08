@@ -16,7 +16,7 @@ export default function ListadoHabitaciones() {
     try {
       const response = await api.get('/habitaciones');
 
-      // Asume que la respuesta es un array, si tu API envuelve los datos,
+      // Asume que la respsta es un array, si tu API envuelve los datos,
       // usa: establecerHabitaciones(response.data.data);
       const dataArray = Array.isArray(response.data) ? response.data : response.data.data;
       establecerHabitaciones(dataArray || []);
