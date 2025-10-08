@@ -1,27 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import {
-  AppBar, Toolbar, Typography, Button, Container, Grid, 
-  CircularProgress, Alert, // Alert para mostrar errores
-} from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 
 import api from '../servicios/api';
-import TarjetaHabitacion from '../componentes/TarjetaHabitacion'; 
+import TarjetaHabitacion from '../componentes/TarjetaHabitacion';
 
 export default function ListadoHabitaciones() {
   const [habitaciones, establecerHabitaciones] = useState([]);
   const [estaCargando, establecerEstadoCarga] = useState(true);
-  const [errorCarga, establecerErrorCarga] = useState(null); 
+  const [errorCarga, establecerErrorCarga] = useState(null);
   const navigate = useNavigate();
 
   const fetchHabitaciones = async () => {
     establecerEstadoCarga(true);
     establecerErrorCarga(null);
     try {
-      const response = await api.get('/habitaciones'); 
-      
-      // Asume que la respuesta es un array, si tu API envuelve los datos, 
+      const response = await api.get('/habitaciones');
+
+      // Asume que la respuesta es un array, si tu API envuelve los datos,
       // usa: establecerHabitaciones(response.data.data);
       const dataArray = Array.isArray(response.data) ? response.data : response.data.data;
       establecerHabitaciones(dataArray || []);
@@ -38,55 +33,57 @@ export default function ListadoHabitaciones() {
     fetchHabitaciones();
   }, []);
 
-  return (  
+  return (
     <>
-      <AppBar position="static" color="primary">
-        <Toolbar>
-          <MeetingRoomIcon sx={{ mr: 1 }} />
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+      <nav className="navbar navbar-dark bg-primary">
+        <div className="container-fluid">
+          <span className="navbar-brand mb-0 h1">
+            <i className="bi bi-house-door me-2"></i>
             Room Service
-          </Typography>
-          <Button color="inherit" onClick={() => navigate('/auth')}>Iniciar Sesión / Registrarse</Button>
-        </Toolbar>
-      </AppBar>
+          </span>
+          <button className="btn btn-outline-light" onClick={() => navigate('/auth')}>
+            Iniciar Sesión / Registrarse
+          </button>
+        </div>
+      </nav>
 
-      <Container sx={{ py: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom align="center" color="text.primary">
-          Bienvenido a Room Service
-        </Typography>
-        <Typography variant="h6" component="p" sx={{ mb: 4 }} align="center" color="text.secondary">
+      <div className="container py-4">
+        <h1 className="text-center mb-3">Bienvenido a Room Service</h1>
+        <p className="text-center text-muted mb-4">
           Explora nuestras exclusivas habitaciones.
-        </Typography>
+        </p>
 
-        {errorCarga && ( 
-            <Alert severity="error" sx={{ mb: 4 }}>{errorCarga}</Alert>
+        {errorCarga && (
+          <div className="alert alert-danger mb-4">{errorCarga}</div>
         )}
 
         {estaCargando ? (
-          <Grid container justifyContent="center" sx={{ mt: 8 }}>
-            <CircularProgress color="primary" />
-            <Typography variant="subtitle1" sx={{ ml: 2 }}>Cargando habitaciones...</Typography>
-          </Grid>
+          <div className="d-flex justify-content-center align-items-center mt-5">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <span className="ms-2">Cargando habitaciones...</span>
+          </div>
         ) : (
-          <Grid container spacing={4}>
+          <div className="row">
             {Array.isArray(habitaciones) && habitaciones.length > 0 ? (
-                habitaciones.map((habitacion) => (
-                    <TarjetaHabitacion 
-                        key={habitacion.id} 
-                        habitacion={habitacion} 
-                        navegar={navigate} 
-                    />
-                ))
+              habitaciones.map((habitacion) => (
+                <TarjetaHabitacion
+                  key={habitacion.id}
+                  habitacion={habitacion}
+                  navegar={navigate}
+                />
+              ))
             ) : (
-                 !errorCarga && (
-                    <Typography variant="h6" align="center" sx={{ width: '100%', mt: 4 }}>
-                        No se encontraron habitaciones disponibles.
-                    </Typography>
-                )
+              !errorCarga && (
+                <div className="col-12 text-center mt-4">
+                  <h6>No se encontraron habitaciones disponibles.</h6>
+                </div>
+              )
             )}
-          </Grid>
+          </div>
         )}
-      </Container>
+      </div>
     </>
   );
 }

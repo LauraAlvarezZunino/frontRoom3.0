@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Container, Box, TextField, Card, CardContent,
-  Alert, Link, Typography, Button, Grid, CircularProgress
-} from '@mui/material';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate } from 'react-router-dom';
 
 import api from '../servicios/api';
-import NavegacionSecundaria from '../componentes/NavegacionSecundaria'; 
+import NavegacionSecundaria from '../componentes/NavegacionSecundaria';
 
 export default function Autenticacion() {
   const [esRegistro, establecerEsRegistro] = useState(false);
@@ -23,7 +18,7 @@ export default function Autenticacion() {
     establecerCargando(true);
 
     const endpoint = esRegistro ? '/registro' : '/login';
-    
+
     try {
         const response = await api.post(endpoint, {
             email: email,
@@ -34,11 +29,11 @@ export default function Autenticacion() {
         if (response.data.token) {
             localStorage.setItem('authToken', response.data.token);
             // Si el backend devuelve el ID del usuario, guárdalo también
-            // localStorage.setItem('userId', response.data.userId); 
-            navigate('/'); 
+            // localStorage.setItem('userId', response.data.userId);
+            navigate('/');
         } else if (esRegistro) {
             alert('Registro exitoso! Por favor, inicia sesión con tu nueva cuenta.');
-            establecerEsRegistro(false); 
+            establecerEsRegistro(false);
         } else {
             establecerErrorAuth('Respuesta inesperada del servidor.');
         }
@@ -54,55 +49,78 @@ export default function Autenticacion() {
 
   return (
     <>
-      <NavegacionSecundaria 
-          titulo={esRegistro ? 'Registrarse' : 'Iniciar Sesión'} 
-          mostrarBotonVolver={true} 
+      <NavegacionSecundaria
+          titulo={esRegistro ? 'Registrarse' : 'Iniciar Sesión'}
+          mostrarBotonVolver={true}
       />
 
-      <Container component="main" maxWidth="xs" sx={{ mt: 8 }}>
-        <Card>
-          <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4 }}>
-            <LockOutlinedIcon color="primary" sx={{ fontSize: 40, mb: 2 }} />
-            <Typography component="h1" variant="h5" sx={{ mb: 3 }}>
-              {esRegistro ? 'Crea tu Cuenta' : 'Accede a tu Cuenta'}
-            </Typography>
-            
-            <Box component="form" onSubmit={manejarEnvioFormulario} noValidate sx={{ width: '100%', mt: 1 }}>
-              <TextField
-                margin="normal" required fullWidth id="email" label="Correo Electrónico" 
-                autoComplete="email" autoFocus value={email} color="primary" type="email"
-                onChange={(e) => establecerEmail(e.target.value)}
-              />
-              <TextField
-                margin="normal" required fullWidth name="password" label="Contraseña"
-                type="password" id="password" autoComplete="current-password"
-                value={password} color="primary"
-                onChange={(e) => establecerPassword(e.target.value)}
-              />
-              
-              {errorAuth && (
-                <Alert severity="error" sx={{ mt: 2 }}>
-                  {errorAuth}
-                </Alert>
-              )}
-              <Button
-                type="submit" fullWidth variant="contained" color="primary"
-                sx={{ mt: 3, mb: 2 }} disabled={cargando}
-              >
-                {cargando ? <CircularProgress size={24} color="inherit" /> : (esRegistro ? 'Registrarse' : 'Iniciar Sesión')}
-              </Button>
-              
-              <Grid container justifyContent="flex-end">
-                <Grid >
-                  <Link href="#" variant="body2" onClick={() => establecerEsRegistro(!esRegistro)}>
-                    {esRegistro ? '¿Ya tienes una cuenta? Inicia Sesión' : '¿No tienes cuenta? Regístrate'}
-                  </Link>
-                </Grid>
-              </Grid>
-            </Box>
-          </CardContent>
-        </Card>
-      </Container>
+      <div className="container mt-5">
+        <div className="row justify-content-center">
+          <div className="col-md-6">
+            <div className="card">
+              <div className="card-body text-center p-4">
+                <i className="bi bi-lock-fill fs-1 text-primary mb-3"></i>
+                <h1 className="h5 mb-3">
+                  {esRegistro ? 'Crea tu Cuenta' : 'Accede a tu Cuenta'}
+                </h1>
+
+                <form onSubmit={manejarEnvioFormulario} className="mt-3">
+                  <div className="mb-3">
+                    <input
+                      type="email"
+                      className="form-control"
+                      id="email"
+                      placeholder="Correo Electrónico"
+                      autoComplete="email"
+                      autoFocus
+                      value={email}
+                      onChange={(e) => establecerEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <input
+                      type="password"
+                      className="form-control"
+                      id="password"
+                      placeholder="Contraseña"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => establecerPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {errorAuth && (
+                    <div className="alert alert-danger mt-3">
+                      {errorAuth}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-100 mt-3 mb-2"
+                    disabled={cargando}
+                  >
+                    {cargando ? (
+                      <div className="spinner-border spinner-border-sm" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                      </div>
+                    ) : (
+                      esRegistro ? 'Registrarse' : 'Iniciar Sesión'
+                    )}
+                  </button>
+
+                  <div className="text-end">
+                    <a href="#" className="text-decoration-none" onClick={() => establecerEsRegistro(!esRegistro)}>
+                      {esRegistro ? '¿Ya tienes una cuenta? Inicia Sesión' : '¿No tienes cuenta? Regístrate'}
+                    </a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

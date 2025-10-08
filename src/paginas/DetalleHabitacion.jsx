@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  AppBar, Toolbar, Typography, Button, Container, Card, CardContent,
-  CircularProgress, Grid, Alert, Snackbar
-} from '@mui/material';
-import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
+import moment from 'moment';
 
 import api from '../servicios/api';
-import FormularioReserva from '../componentes/FormularioReserva'; 
-import InfoHabitacion from '../componentes/InfoHabitacion'; 
+import FormularioReserva from '../componentes/FormularioReserva';
+import InfoHabitacion from '../componentes/InfoHabitacion';
+import NavegacionSecundaria from '../componentes/NavegacionSecundaria';
 
 export default function DetalleHabitacion() {
   const { id } = useParams();
@@ -39,85 +36,89 @@ export default function DetalleHabitacion() {
   // --- Lógica de la API: POST Reserva ---
   const manejarReserva = async (datosReserva) => {
     const userId = localStorage.getItem('userId') || 1; // Usar ID 1 si no hay login
-    
+
     // Necesitas calcular el costo total (por simplicidad, lo haremos fijo aquí)
-    const precio = habitacion.precio; 
+    const precio = habitacion.precio;
     const fechaInicio = moment(datosReserva.fecha_inicio);
-    const fechaFin = moment(datosReserva.fecha_fin);
+    const fechaFin = moment(datosReserva.fecha_salida);
     const duracion = fechaFin.diff(fechaInicio, 'days');
-    const costoTotal = precio * duracion; 
+    const costoTotal = precio * duracion;
 
     const datosFinales = {
         fecha_inicio: datosReserva.fecha_inicio,
         fecha_fin: datosReserva.fecha_salida,
         habitacion_id: datosReserva.habitacionId,
-        usuario_id: userId, 
+        usuario_id: userId,
         costo: costoTotal, // Enviar el costo calculado
     };
 
     try {
-        await api.post('/reservas', datosFinales); 
-        establecerReservaExitosa(true); 
+        await api.post('/reservas', datosFinales);
+        establecerReservaExitosa(true);
     } catch (error) {
         console.error("Error al reservar:", error.response);
         const mensajeError = error.response?.data?.message || 'Error en la reserva. Revisa si has iniciado sesión.';
-        establecerErrorCarga(mensajeError); 
+        establecerErrorCarga(mensajeError);
     }
   };
 
-  const cerrarSnackbar = () => {
+  const cerrarAlerta = () => {
     establecerReservaExitosa(false);
-    navigate('/'); 
+    navigate('/');
   };
-  
+
   if (estaCargando) {
     return (
-      <Container sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
-        <CircularProgress color="primary" />
-        <Typography variant="h6" sx={{ ml: 2 }}>Cargando detalles...</Typography>
-      </Container>
+      <div className="d-flex justify-content-center align-items-center vh-100">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <span className="ms-2 h6">Cargando detalles...</span>
+      </div>
     );
   }
 
   return (
     <>
-      <AppBar position="static" color="primary">
-        <Toolbar>{/* ... Botón volver y título */}</Toolbar>
-      </AppBar>
+      <NavegacionSecundaria
+          titulo={`Detalle de Habitación ${habitacion ? habitacion.numero : ''}`}
+          mostrarBotonVolver={true}
+      />
 
-      <Container sx={{ py: 4 }}>
-        {errorCarga && <Alert severity="error" sx={{ mb: 3 }}>{errorCarga}</Alert>}
-        
+      <div className="container py-4">
+        {errorCarga && <div className="alert alert-danger mb-3">{errorCarga}</div>}
+
         {habitacion ? (
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={6}>
-                <InfoHabitacion habitacion={habitacion} /> 
-              </Grid>
+            <div className="row g-4">
+              <div className="col-12 col-md-6">
+                <InfoHabitacion habitacion={habitacion} />
+              </div>
 
-              <Grid item xs={12} md={6}>
-                <Card>
-                  <CardContent>
-                    <Typography variant="h5" component="h2" gutterBottom color="primary">
+              <div className="col-12 col-md-6">
+                <div className="card">
+                  <div className="card-body">
+                    <h5 className="card-title text-primary mb-3">
                       Reserva esta Habitación
-                    </Typography>
-                    <FormularioReserva 
+                    </h5>
+                    <FormularioReserva
                         habitacionId={habitacion.id}
-                        alConfirmarReserva={manejarReserva} 
+                        alConfirmarReserva={manejarReserva}
                     />
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
+                  </div>
+                </div>
+              </div>
+            </div>
         ) : (
-             <Typography variant="h5" color="error" align="center">Habitación no encontrada o error de carga.</Typography>
+             <h5 className="text-center text-danger">Habitación no encontrada o error de carga.</h5>
         )}
-      </Container>
+      </div>
 
-      <Snackbar open={reservaExitosa} autoHideDuration={6000} onClose={cerrarSnackbar}>
-        <Alert onClose={cerrarSnackbar} severity="success" sx={{ width: '100%' }}>
+      {reservaExitosa && (
+        <div className="alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3" role="alert">
           ¡Reserva realizada con éxito!
-        </Alert>
-      </Snackbar>
+          <button type="button" className="btn-close" onClick={cerrarAlerta}></button>
+        </div>
+      )}
     </>
   );
 }

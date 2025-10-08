@@ -1,24 +1,22 @@
 import React from 'react';
-import { AppBar, Toolbar, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 
 export default function NavegacionSecundaria({ titulo, mostrarBotonVolver = true }) {
     const navigate = useNavigate();
 
     return (
-        <AppBar position="static" color="primary">
-            <Toolbar>
+        <nav className="navbar navbar-dark bg-primary">
+            <div className="container-fluid">
                 {mostrarBotonVolver && (
-                    <Button color="inherit" onClick={() => navigate('/')}>
-                        <MeetingRoomIcon sx={{ mr: 1 }} />
+                    <button className="btn btn-outline-light me-3" onClick={() => navigate('/')}>
+                        <i className="bi bi-house-door me-1"></i>
                         Volver al Inicio
-                    </Button>
+                    </button>
                 )}
-                <Typography variant="h6" component="div" sx={{ flexGrow: 1, textAlign: 'center' }}>
+                <span className="navbar-text mx-auto h5 mb-0">
                     {titulo}
-                </Typography>
-            </Toolbar>
-        </AppBar>
+                </span>
+            </div>
+        </nav>
     );
 }
